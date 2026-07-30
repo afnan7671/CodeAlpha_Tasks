@@ -1,0 +1,6 @@
+{
+  "name": "ShopEase",
+  "description": "A premium glassmorphic full-featured e-commerce platform with dual-role Customer and Seller dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

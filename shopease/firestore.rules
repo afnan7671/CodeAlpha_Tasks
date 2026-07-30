@@ -1,0 +1,119 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common Core Helpers
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { 
+      return id is string 
+        && id.size() <= 128 
+        && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+
+        // Entity Schema Validations
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'price', 'category', 'sellerId'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.price is number && data.price >= 0
+        && data.category is string && data.category.size() <= 100
+        && data.sellerId is string && data.sellerId.size() <= 128;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'passwordHash', 'role'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.email is string && data.email.size() <= 200
+        && data.passwordHash is string && data.passwordHash.size() <= 256
+        && data.role is string && (data.role == 'customer' || data.role == 'seller');
+    }
+
+    function isValidSeller(data) {
+      return data.keys().hasAll(['userId', 'shopName'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.shopName is string && data.shopName.size() <= 200;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['id', 'customerId', 'items', 'total', 'status'])
+        && data.id is string && data.id.size() <= 128
+        && data.customerId is string && data.customerId.size() <= 128
+        && data.items is list
+        && data.total is number && data.total >= 0
+        && data.status is string && data.status.size() <= 50;
+    }
+
+    function isValidCart(data) {
+      return data.keys().hasAll(['userId', 'items'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.items is list;
+    }
+
+    function isValidWishlist(data) {
+      return data.keys().hasAll(['userId', 'productIds'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.productIds is list;
+    }
+
+    // Collection Level Rules
+    match /Products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isValidProduct(incoming());
+      allow update: if isValidId(productId) && isValidProduct(incoming())
+        && incoming().diff(existing()).affectedKeys().hasAny(['name', 'price', 'description', 'stock', 'category', 'image', 'specs']);
+      allow delete: if isValidId(productId);
+    }
+
+    match /Users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if true;
+      allow create: if isValidId(userId) && isValidUser(incoming());
+      allow update: if isValidId(userId) && isValidUser(incoming())
+        && incoming().diff(existing()).affectedKeys().hasAny(['name', 'email', 'phone', 'avatar', 'savedAddress']);
+      allow delete: if isValidId(userId);
+    }
+
+    match /Sellers/{sellerId} {
+      allow get: if isValidId(sellerId);
+      allow list: if true;
+      allow create: if isValidId(sellerId) && isValidSeller(incoming());
+      allow update: if isValidId(sellerId) && isValidSeller(incoming())
+        && incoming().diff(existing()).affectedKeys().hasAny(['shopName', 'gstin', 'payoutInfo', 'verificationStatus']);
+      allow delete: if isValidId(sellerId);
+    }
+
+    match /Orders/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if true;
+      allow create: if isValidId(orderId) && isValidOrder(incoming());
+      allow update: if isValidId(orderId) && isValidOrder(incoming())
+        && incoming().diff(existing()).affectedKeys().hasAny(['status']);
+      allow delete: if isValidId(orderId);
+    }
+
+    match /Cart/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if true;
+      allow create: if isValidId(userId) && isValidCart(incoming());
+      allow update: if isValidId(userId) && isValidCart(incoming())
+        && incoming().diff(existing()).affectedKeys().hasAny(['items']);
+      allow delete: if isValidId(userId);
+    }
+
+    match /Wishlist/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if true;
+      allow create: if isValidId(userId) && isValidWishlist(incoming());
+      allow update: if isValidId(userId) && isValidWishlist(incoming())
+        && incoming().diff(existing()).affectedKeys().hasAny(['productIds']);
+      allow delete: if isValidId(userId);
+    }
+  }
+}
