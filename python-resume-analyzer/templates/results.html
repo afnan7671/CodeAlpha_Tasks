@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analysis Results · ResumeLens</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <nav class="topbar"><a class="brand" href="/">Resume<span>Lens</span></a><a class="back" href="/">← New analysis</a></nav>
+    <section class="hero compact">
+      <p class="eyebrow">ANALYSIS REPORT</p>
+      <h1>Your resume, <span>reviewed.</span></h1>
+      <p class="subtitle">File analyzed: {{ filename }} · {{ result.word_count }} words</p>
+    </section>
+
+    <section class="score-card">
+      <div>
+        <p class="eyebrow">SKILL MATCH SCORE</p>
+        {% if result.score is not none %}
+          <strong class="score">{{ result.score }}<small>%</small></strong>
+          <p class="muted">Based on recognized skills in the supplied job description.</p>
+        {% else %}
+          <strong class="score unavailable">N/A</strong>
+          <p class="muted">No supported skills were recognized in the job description. Add specific technical skills and try again.</p>
+        {% endif %}
+      </div>
+      <div class="score-ring" style="--score: {{ result.score if result.score is not none else 0 }}%">
+        <span>{{ result.score if result.score is not none else "—" }}{% if result.score is not none %}%{% endif %}</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel result-panel">
+        <p class="eyebrow">FOUND IN BOTH</p><h2>Matched skills <span class="count">{{ result.matched_skills|length }}</span></h2>
+        {% if result.matched_skills %}<div class="chips">{% for skill in result.matched_skills %}<span class="chip good">{{ skill }}</span>{% endfor %}</div>{% else %}<p class="muted">No matching skills found yet.</p>{% endif %}
+      </section>
+      <section class="panel result-panel">
+        <p class="eyebrow">IN THE JOB DESCRIPTION</p><h2>Skills to review <span class="count">{{ result.missing_skills|length }}</span></h2>
+        {% if result.missing_skills %}<div class="chips">{% for skill in result.missing_skills %}<span class="chip missing">{{ skill }}</span>{% endfor %}</div>{% else %}<p class="muted">No missing recognized skills.</p>{% endif %}
+      </section>
+    </div>
+
+    <section class="panel result-panel">
+      <p class="eyebrow">RESUME INVENTORY</p><h2>Recognized skills <span class="count">{{ result.resume_skills|length }}</span></h2>
+      {% if result.resume_skills %}<div class="chips">{% for skill in result.resume_skills %}<span class="chip">{{ skill }}</span>{% endfor %}</div>{% else %}<p class="muted">No skills from the built-in list were detected. You can extend the list in analyzer.py.</p>{% endif %}
+    </section>
+
+    <div class="note"><strong>How to read this report:</strong> This is a simple keyword-based learning project, not a real ATS score or hiring prediction. It only detects skills in its built-in list. It does not assess experience quality, formatting, seniority, or the meaning of a candidate's work. Only add skills to your resume when they accurately describe your abilities.</div>
+    <a class="submit inline" href="/">Analyze another resume <span aria-hidden="true">→</span></a>
+    <footer>ResumeLens · Python + Flask</footer>
+  </main>
+</body>
+</html>
