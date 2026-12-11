@@ -55,4 +55,4 @@ python -m unittest discover -s tests -v
 
 ## Privacy and deployment
 
-Uploads are read into memory and are not written to disk by this sample application. For production deployment, add CSRF protection, authentication if needed, a production WSGI server, HTTPS, rate limiting, malware scanning, and appropriate privacy/retention controls. Do not deploy Flask's development server or debug mode publicly.
+The application does not intentionally retain uploaded files after the request. Flask/Werkzeug may use temporary request storage internally; review your hosting environment's upload and temporary-file policies before handling sensitive resumes. For production deployment, add CSRF protection, authentication if needed, a production WSGI server, HTTPS, rate limiting, malware scanning, and appropriate privacy/retention controls. Do not deploy Flask's development server or debug mode publicly.
