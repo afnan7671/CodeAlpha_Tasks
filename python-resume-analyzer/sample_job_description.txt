@@ -1,0 +1,15 @@
+Python Developer Intern
+
+Required skills:
+- Python programming
+- Flask or Django
+- SQL and MySQL
+- REST API development
+- Git and GitHub
+- Problem solving
+- Communication
+
+Nice to have:
+- Docker
+- AWS
+- Machine Learning
