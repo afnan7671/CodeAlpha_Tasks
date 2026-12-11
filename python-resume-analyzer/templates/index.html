@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <main class="shell">
+    <nav class="topbar"><a class="brand" href="/">Resume<span>Lens</span></a><span class="tag">PYTHON · NLP PROJECT</span></nav>
+    <section class="hero">
+      <p class="eyebrow">CAREER TOOLKIT</p>
+      <h1>Make your next application <span>count.</span></h1>
+      <p class="subtitle">Compare your resume with a job description, identify matching skills, and spot areas to strengthen.</p>
+    </section>
+
+    {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+    <form class="panel" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
+      <div class="field">
+        <label for="resume">01 / Upload your resume</label>
+        <input id="resume" name="resume" type="file" accept=".pdf,.docx,.txt" required>
+        <small>PDF, DOCX, or TXT · Maximum 5 MB · Text-based PDFs only</small>
+        <p id="file-name" class="file-name">No file selected</p>
+      </div>
+      <div class="field">
+        <label for="job_description">02 / Paste the job description</label>
+        <textarea id="job_description" name="job_description" rows="8" minlength="20" required placeholder="Paste the role requirements, responsibilities, and desired skills here..."></textarea>
+        <small>Include the full requirements section for a more useful comparison.</small>
+      </div>
+      <button class="submit" type="submit">Analyze my resume <span aria-hidden="true">→</span></button>
+    </form>
+
+    <p class="privacy">Your file is processed in memory for this request and is not saved by this demo.</p>
+    <footer>Built with Python · Flask · pypdf · python-docx</footer>
+  </main>
+</body>
+</html>
