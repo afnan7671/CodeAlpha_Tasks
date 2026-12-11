@@ -71,6 +71,31 @@ A modern social media platform inspired by Instagram with real-time communicatio
 
 ---
 
+## 🧠 3. Smart Resume Analyzer
+
+A Python and Flask web application that compares a resume with a job description and identifies recognized, matching, and missing skills.
+
+### ✨ Features
+- Upload PDF, DOCX, or TXT resumes
+- Extract document text in memory
+- Compare resume skills with job-description skills
+- Display matched skills, missing skills, and a transparent match percentage
+- Responsive HTML/CSS interface
+- Unit tests for the matching logic
+
+### 🛠️ Technologies
+- Python, Flask, pypdf, python-docx
+- HTML5, CSS3, JavaScript
+- unittest
+
+📁 Folder: **/python-resume-analyzer**
+
+**[View Python source code](./python-resume-analyzer) · [Project README and setup guide](./python-resume-analyzer/README.md)**
+
+> The match percentage is a rule-based keyword comparison for learning purposes, not a real ATS score or hiring prediction.
+
+---
+
 # 🛠 Tech Stack
 
 ### Frontend
@@ -103,6 +128,8 @@ CodeAlpha_Tasks
 ├── shopease
 │
 ├── connectify
+│
+├── python-resume-analyzer
 │
 └── README.md
 ```
